@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Softclaw — AI Agents for Consumer PE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+
+/* ═══════════════════════════════════════
+   BASE
+═══════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --black:   #000000;
+  --white:   #FFFFFF;
+  --off:     #F2F0EC;
+  --off2:    #E8E4DE;
+  --gray-1:  #111111;
+  --gray-2:  #1C1C1C;
+  --gray-3:  #2A2A2A;
+  --gray-4:  #444444;
+  --gray-5:  #888888;
+  --gray-6:  #BBBBBB;
+  --gold:    #C49040;     /* single accent — used sparingly */
+  --gold-dk: #8A6420;
+
+  /* Terminal */
+  --tg:   #52C98A;
+  --ta:   #E4A83A;
+  --tb:   #6BAED6;
+  --tdim: rgba(255,255,255,0.22);
+  --tmid: rgba(255,255,255,0.58);
+
+  /* Borders */
+  --bk: 1px solid rgba(255,255,255,0.08);
+  --bw: 1px solid rgba(0,0,0,0.1);
+
+  --sans:  'Inter', system-ui, sans-serif;
+  --disp:  'Syne', system-ui, sans-serif;
+  --mono:  'JetBrains Mono', monospace;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--sans);
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* ═══════════════════════════════════════
+   NAV
+═══════════════════════════════════════ */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+  height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 48px;
+  background: rgba(0,0,0,0.94);
+  backdrop-filter: blur(16px);
+  border-bottom: var(--bk);
+}
+
+.nav-logo {
+  font-family: var(--disp);
+  font-size: 17px; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--white); text-decoration: none;
+}
+
+.nav-links {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 44px;
+}
+.nav-links a {
+  font-family: var(--sans); font-size: 12px; font-weight: 400;
+  letter-spacing: 0.06em; color: var(--gray-5); text-decoration: none;
+  transition: color .15s;
+}
+.nav-links a:hover { color: var(--white); }
+
+.nav-btn {
+  font-family: var(--sans); font-size: 12px; font-weight: 500;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--black); background: var(--white);
+  padding: 9px 22px; text-decoration: none; transition: background .15s;
+}
+.nav-btn:hover { background: var(--gray-6); }
+
+/* ═══════════════════════════════════════
+   HERO — full black, massive type
+═══════════════════════════════════════ */
+.hero {
+  min-height: 100vh;
+  display: grid; grid-template-rows: 1fr auto;
+  padding-top: 60px;
+  position: relative; overflow: hidden;
+}
+
+/* Subtle grid lines — precision HUD aesthetic */
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 80px 80px;
+  pointer-events: none;
+}
+
+/* Grain texture */
+.hero::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.025; pointer-events: none;
+}
+
+.hero-inner {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 0; align-items: center;
+  padding: 80px 48px 60px;
+  position: relative; z-index: 2;
+}
+
+/* Left column */
+.hero-left { padding-right: 64px; }
+
+.h-kicker {
+  font-family: var(--mono); font-size: 11px; font-weight: 300;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 32px;
+  display: flex; align-items: center; gap: 12px;
+  opacity: 0; animation: up .5s ease .05s forwards;
+}
+.h-kicker::before { content: ''; width: 20px; height: 1px; background: var(--gold); opacity: 0.6; }
+
+/* Massive display headline */
+.hero-h1 {
+  font-family: var(--disp);
+  font-size: clamp(52px, 6.2vw, 88px);
+  font-weight: 800;
+  line-height: 1.0;
+  letter-spacing: -0.02em;
+  color: var(--white);
+  text-transform: uppercase;
+  margin-bottom: 32px;
+  opacity: 0; animation: up .6s ease .18s forwards;
+}
+
+.hero-h1 .gold { color: var(--gold); }
+
+.hero-sub {
+  font-family: var(--sans);
+  font-size: 16px; font-weight: 300; line-height: 1.78;
+  color: var(--gray-5); max-width: 420px; margin-bottom: 44px;
+  opacity: 0; animation: up .6s ease .32s forwards;
+}
+
+.hero-actions {
+  display: flex; align-items: center; gap: 16px;
+  opacity: 0; animation: up .5s ease .46s forwards;
+}
+
+.btn-white {
+  font-family: var(--sans); font-size: 12px; font-weight: 500;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--black); background: var(--white);
+  padding: 13px 28px; text-decoration: none; transition: background .15s;
+}
+.btn-white:hover { background: var(--gray-6); }
+
+.btn-ghost {
+  font-family: var(--sans); font-size: 12px; font-weight: 400;
+  letter-spacing: 0.08em; color: var(--gray-5);
+  text-decoration: none; display: flex; align-items: center; gap: 8px;
+  transition: color .15s; border-bottom: 1px solid rgba(136,136,136,0.3); padding-bottom: 2px;
+}
+.btn-ghost:hover { color: var(--white); }
+
+/* Right — terminal panel */
+.hero-right { opacity: 0; animation: up .7s ease .55s forwards; }
+
+.terminal {
+  background: var(--gray-1);
+  border: var(--bk);
+  overflow: hidden;
+}
+
+.t-bar {
+  background: var(--gray-2);
+  padding: 12px 18px;
+  display: flex; align-items: center; gap: 10px;
+  border-bottom: var(--bk);
+}
+.t-circles { display: flex; gap: 6px; }
+.t-circ { width: 11px; height: 11px; border-radius: 50%; }
+.t-circ:nth-child(1) { background: rgba(255,95,87,.75); }
+.t-circ:nth-child(2) { background: rgba(254,188,46,.75); }
+.t-circ:nth-child(3) { background: rgba(40,200,64,.75); }
+.t-id {
+  flex: 1; text-align: center;
+  font-family: var(--mono); font-size: 11px; font-weight: 300;
+  letter-spacing: 0.05em; color: rgba(255,255,255,0.22);
+}
+.t-live {
+  display: flex; align-items: center; gap: 5px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em;
+  color: var(--tg);
+}
+.t-pip {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--tg);
+  animation: pip 1.6s ease-in-out infinite;
+}
+@keyframes pip { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+.t-body {
+  padding: 18px 20px 22px;
+  font-family: var(--mono); font-size: 11.5px; line-height: 1.75; font-weight: 300;
+  color: var(--tmid); min-height: 360px; overflow: hidden;
+}
+
+.tl { display: block; white-space: pre; }
+.tc  { color: var(--tdim); }
+.tlb { color: rgba(255,255,255,0.42); }
+.ts  { color: var(--gold); font-weight: 400; letter-spacing: .06em; }
+.tok { color: var(--tg); }
+.twn { color: var(--ta); }
+.tpos{ color: var(--tg); font-weight: 400; }
+.tbl { color: var(--tb); }
+.tsyn{ color: var(--gold); font-weight: 400; }
+.tcur{
+  display: inline-block; width: 6px; height: 12px;
+  background: rgba(255,255,255,.65); vertical-align: middle; margin-left: 1px;
+  animation: cblink .9s step-end infinite;
+}
+@keyframes cblink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+/* ═══════════════════════════════════════
+   STAT STRIP — ruled, black, large numbers
+═══════════════════════════════════════ */
+.stat-strip {
+  position: relative; z-index: 2;
+  border-top: var(--bk);
+  display: grid; grid-template-columns: repeat(4, 1fr);
+}
+.stat-cell {
+  padding: 32px 48px; border-right: var(--bk);
+  opacity: 0; animation: fade .5s ease forwards;
+}
+.stat-cell:last-child { border-right: none; }
+.stat-cell:nth-child(1){animation-delay:.65s}
+.stat-cell:nth-child(2){animation-delay:.78s}
+.stat-cell:nth-child(3){animation-delay:.91s}
+.stat-cell:nth-child(4){animation-delay:1.04s}
+.stat-n {
+  font-family: var(--disp); font-size: 38px; font-weight: 700;
+  color: var(--white); line-height: 1; letter-spacing: -0.02em; margin-bottom: 8px;
+}
+.stat-n span { color: var(--gold); font-size: 20px; font-weight: 600; vertical-align: middle; letter-spacing: 0; margin-left: 2px; }
+.stat-d { font-family: var(--sans); font-size: 12px; font-weight: 300; line-height: 1.6; color: var(--gray-5); }
+
+/* ═══════════════════════════════════════
+   MARQUEE (on black bg)
+═══════════════════════════════════════ */
+.marquee {
+  border-top: var(--bk); border-bottom: var(--bk);
+  padding: 16px 0; overflow: hidden;
+  background: rgba(255,255,255,0.018);
+}
+.mq-track { display: flex; animation: mq 48s linear infinite; }
+.mq-item {
+  font-family: var(--sans); font-size: 11px; font-weight: 400;
+  letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--gray-4); padding: 0 32px;
+  display: inline-flex; align-items: center; gap: 32px; flex-shrink: 0;
+}
+.mq-sep { color: var(--gold); opacity: 0.4; font-size: 8px; }
+
+/* ═══════════════════════════════════════
+   SECTION ANATOMY
+   Every section has a full-bleed rule line at top,
+   section number, and massive label
+═══════════════════════════════════════ */
+
+/* Dark section */
+.s-dark {
+  background: var(--black);
+  border-top: var(--bk);
+  padding: 100px 0;
+}
+
+/* White section — alternates with dark */
+.s-light {
+  background: var(--white);
+  border-top: 1px solid rgba(0,0,0,0.08);
+  border-bottom: 1px solid rgba(0,0,0,0.08);
+  padding: 100px 0;
+  color: var(--black);
+}
+
+/* Off-white (slightly warm) */
+.s-off {
+  background: var(--off);
+  border-top: 1px solid rgba(0,0,0,0.08);
+  padding: 100px 0;
+  color: var(--black);
+}
+
+.sw { max-width: 1320px; margin: 0 auto; padding: 0 48px; }
+
+/* Section header row */
+.s-row {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  margin-bottom: 72px; padding-bottom: 32px;
+  border-bottom: var(--bk);
+}
+.s-row.light-bdr { border-bottom: 1px solid rgba(0,0,0,0.08); }
+
+.s-num {
+  font-family: var(--mono); font-size: 11px; font-weight: 300;
+  letter-spacing: 0.2em; text-transform: uppercase; color: var(--gray-4);
+  flex-shrink: 0;
+}
+.s-num.on-white { color: rgba(0,0,0,0.3); }
+
+/* Big Syne headline — uppercase, compressed */
+.s-title {
+  font-family: var(--disp);
+  font-size: clamp(36px, 4.5vw, 64px);
+  font-weight: 800; line-height: 1.0;
+  letter-spacing: -0.02em; text-transform: uppercase;
+}
+.s-title.white { color: var(--white); }
+.s-title.black { color: var(--black); }
+.s-title .gold { color: var(--gold); }
+.s-title .outline-w {
+  -webkit-text-stroke: 1px var(--white); color: transparent;
+}
+.s-title .outline-b {
+  -webkit-text-stroke: 1px var(--black); color: transparent;
+}
+
+.s-desc {
+  font-family: var(--sans); font-size: 14px; font-weight: 300;
+  line-height: 1.78; max-width: 340px; text-align: right;
+}
+.s-desc.white { color: var(--gray-5); }
+.s-desc.black { color: var(--gray-4); }
+
+/* ═══════════════════════════════════════
+   PLATFORM / ONTOLOGY SECTION
+═══════════════════════════════════════ */
+.platform-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+}
+
+/* Architecture stack */
+.stack { display: flex; flex-direction: column; }
+
+.stack-layer {
+  border: var(--bk); padding: 0;
+  background: var(--gray-1);
+  margin-bottom: 3px;
+  transition: border-color .2s;
+}
+.stack-layer:hover { border-color: rgba(196,144,64,.35); }
+
+.sl-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 22px; border-bottom: var(--bk);
+}
+
+.sl-name {
+  display: flex; align-items: center; gap: 12px;
+  font-family: var(--sans); font-size: 11px; font-weight: 500;
+  letter-spacing: 0.1em; text-transform: uppercase;
+}
+
+.sl-ico {
+  width: 26px; height: 26px; border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+}
+
+.sl-badge {
+  font-family: var(--mono); font-size: 10px; font-weight: 300;
+  letter-spacing: 0.08em; padding: 2px 9px;
+}
+.sl-badge.done { color: var(--tg); border: 1px solid rgba(82,201,138,.2); }
+.sl-badge.run  { color: var(--ta); border: 1px solid rgba(228,168,58,.2); }
+.sl-badge.live { color: var(--gold); border: 1px solid rgba(196,144,64,.25); }
+
+.sl-body {
+  padding: 14px 22px 18px;
+  font-family: var(--sans); font-size: 13px; font-weight: 300;
+  line-height: 1.72; color: var(--gray-5);
+}
+
+.sl-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+
+.pill {
+  font-family: var(--mono); font-size: 10px; font-weight: 300;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 3px 9px;
+}
+.pill.gold { color: var(--gold); border: 1px solid rgba(196,144,64,.25); background: rgba(196,144,64,.07); }
+.pill.dim  { color: var(--gray-4); border: var(--bk); }
+
+.stack-arrow {
+  text-align: center; padding: 4px 0;
+  font-family: var(--mono); font-size: 14px; color: rgba(196,144,64,.3);
+}
+
+/* Ontology panel */
+.onto-panel {
+  background: var(--gray-1); border: var(--bk);
+}
+
+.onto-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 13px 18px; border-bottom: var(--bk);
+}
+.onto-ht {
+  font-family: var(--mono); font-size: 10px; font-weight: 300;
+  letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.28);
+}
+.onto-hb {
+  font-family: var(--mono); font-size: 10px; font-weight: 300;
+  letter-spacing: 0.08em; color: var(--gold);
+}
+
+.onto-body { padding: 20px 18px; }
+
+.onto-layer-label {
+  font-family: var(--mono); font-size: 10px; font-weight: 300;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: rgba(255,255,255,0.22); margin-bottom: 10px; margin-top: 16px;
+}
+.onto-layer-label:first-child { margin-top: 0; }
+
+.onto-row {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 7px;
+}
+
+.onto-obj {
+  display: flex; align-items: center; gap: 7px;
+  background: rgba(255,255,255,0.04); border: var(--bk);
+  padding: 6px 12px;
+  font-family: var(--mono); font-size: 11px; font-weight: 300;
+  color: rgba(255,255,255,0.65); white-space: nowrap;
+  flex-shrink: 0;
+}
+.o-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.dg { background: var(--gold); }
+.dgreen { background: var(--tg); }
+.dblue  { background: var(--tb); }
+.damber { background: var(--ta); }
+
+.onto-arr { color: rgba(255,255,255,.22); font-size: 12px; flex-shrink: 0; }
+
+.onto-val {
+  font-family: var(--mono); font-size: 11px; font-weight: 300;
+  margin-left: auto; white-space: nowrap;
+}
+.onto-val.ok   { color: var(--tg); }
+.onto-val.warn { color: var(--ta); }
+.onto-val.gold { color: var(--gold); }
+
+.onto-divider {
+  border: none; border-top: var(--bk); margin: 12px 0;
+}
+
+.onto-synthesis {
+  font-family: var(--mono); font-size: 11px; font-weight: 300;
+  color: rgba(255,255,255,0.55); line-height: 1.75; margin-top: 4px;
+}
+
+/* ═══════════════════════════════════════
+   WHY — white section, two-col
+═══════════════════════════════════════ */
+.why-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+}
+
+/* Large display quote treatment */
+.display-quote {
+  font-family: var(--disp);
+  font-size: clamp(28px, 3vw, 44px);
+  font-weight: 700; line-height: 1.15;
+  letter-spacing: -0.02em; text-transform: uppercase;
+  color: var(--black); margin-bottom: 28px;
+}
+.display-quote .gold { color: var(--gold-dk); }
+.display-quote .outline {
+  -webkit-text-stroke: 1.5px var(--black); color: transparent;
+}
+
+.body-p {
+  font-family: var(--sans); font-size: 15px; font-weight: 300;
+  line-height: 1.88; color: rgba(0,0,0,0.55); margin-bottom: 16px;
+}
+
+.diff-list { list-style: none; border-top: 1px solid rgba(0,0,0,0.08); margin-top: 28px; }
+.diff-item {
+  display: flex; gap: 18px; padding: 20px 0;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+}
+.di-n {
+  font-family: var(--mono); font-size: 11px; font-weight: 300;
+  color: var(--gold-dk); flex-shrink: 0; min-width: 22px; padding-top: 1px;
+  letter-spacing: 0.1em;
+}
+.di-title {
+  font-family: var(--sans); font-size: 14px; font-weight: 500;
+  color: var(--black); margin-bottom: 6px; letter-spacing: 0.01em;
+}
+.di-body {
+  font-family: var(--sans); font-size: 13px; font-weight: 300;
+  line-height: 1.78; color: rgba(0,0,0,0.5);
+}
+
+/* ═══════════════════════════════════════
+   COVERAGE — on black
+═══════════════════════════════════════ */
+.cov-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+}
+
+.cov-card {
+  border: var(--bk); padding: 44px 40px;
+  background: var(--gray-1);
+  transition: border-color .2s;
+}
+.cov-card:hover { border-color: rgba(196,144,64,.3); }
+
+.cov-badge {
+  display: inline-block; font-family: var(--mono); font-size: 10px; font-weight: 300;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  padding: 4px 12px; margin-bottom: 28px;
+}
+.cov-badge.eq { color: var(--gold); border: 1px solid rgba(196,144,64,.3); background: rgba(196,144,64,.07); }
+.cov-badge.cr { color: var(--gray-4); border: var(--bk); }
+
+.cov-h {
+  font-family: var(--disp); font-size: 24px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: -0.01em;
+  color: var(--white); margin-bottom: 14px; line-height: 1.1;
+}
+
+.cov-body {
+  font-family: var(--sans); font-size: 13px; font-weight: 300;
+  line-height: 1.82; color: var(--gray-5); margin-bottom: 32px;
+}
+
+.item-list { list-style: none; border-top: var(--bk); }
+.item-list li {
+  display: flex; align-items: center; gap: 12px;
+  padding: 9px 0; border-bottom: var(--bk);
+  font-family: var(--sans); font-size: 12px; font-weight: 300; color: var(--gray-5);
+}
+.item-list li::before {
+  content: ''; width: 3px; height: 3px; border-radius: 50%;
+  background: var(--gold); flex-shrink: 0; opacity: 0.6;
+}
+
+/* ═══════════════════════════════════════
+   VERTICALS — off-white, card grid
+═══════════════════════════════════════ */
+.vert-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+}
+
+.vert-card {
+  background: var(--white); border: 1px solid rgba(0,0,0,0.08);
+  padding: 40px 32px; position: relative; overflow: hidden;
+  transition: box-shadow .25s, transform .22s;
+}
+.vert-card:hover {
+  box-shadow: 0 12px 36px rgba(0,0,0,0.1);
+  transform: translateY(-3px);
+}
+
+.vc-num {
+  font-family: var(--disp); font-size: 100px; font-weight: 800;
+  color: rgba(0,0,0,0.04); position: absolute;
+  bottom: -10px; right: 10px; line-height: 1;
+  letter-spacing: -0.04em; pointer-events: none;
+}
+
+.vc-tag {
+  font-family: var(--mono); font-size: 10px; font-weight: 300;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--gold-dk); margin-bottom: 18px; display: block;
+}
+
+.vc-h {
+  font-family: var(--disp); font-size: 22px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: -0.01em;
+  color: var(--black); margin-bottom: 12px;
+}
+
+.vc-body {
+  font-family: var(--sans); font-size: 13px; font-weight: 300;
+  line-height: 1.8; color: rgba(0,0,0,0.5); margin-bottom: 24px;
+}
+
+.vc-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.vc-tag-item {
+  font-family: var(--sans); font-size: 10px; font-weight: 300;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: rgba(0,0,0,0.35); border: 1px solid rgba(0,0,0,0.1);
+  padding: 3px 9px;
+}
+
+/* ═══════════════════════════════════════
+   AGENTS GRID — pure black, ruled
+═══════════════════════════════════════ */
+.agents-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  border: var(--bk);
+  background: var(--bk); /* hairline gaps */
+  gap: 1px;
+}
+
+.agent-cell {
+  background: var(--black); padding: 40px 36px;
+  transition: background .15s; position: relative;
+}
+.agent-cell:hover { background: var(--gray-1); }
+
+.ac-n {
+  font-family: var(--mono); font-size: 10px; font-weight: 300;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 14px; opacity: 0.8;
+}
+
+.ac-title {
+  font-family: var(--disp); font-size: 20px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: -0.01em;
+  color: var(--white); margin-bottom: 10px;
+}
+
+.ac-body {
+  font-family: var(--sans); font-size: 13px; font-weight: 300;
+  line-height: 1.8; color: var(--gray-5);
+}
+
+/* ═══════════════════════════════════════
+   CTA — full white inversion
+═══════════════════════════════════════ */
+.cta-wrap {
+  background: var(--white); border-top: 1px solid rgba(0,0,0,0.08);
+  padding: 0;
+}
+
+.cta-inner {
+  display: grid; grid-template-columns: 1fr 1fr;
+  min-height: 520px;
+}
+
+.cta-left {
+  padding: 80px 64px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  border-right: 1px solid rgba(0,0,0,0.08);
+}
+
+.cta-hl {
+  font-family: var(--disp);
+  font-size: clamp(40px, 4.5vw, 60px);
+  font-weight: 800; line-height: 1.0;
+  letter-spacing: -0.02em; text-transform: uppercase;
+  color: var(--black); margin-bottom: 18px;
+}
+.cta-hl .gold { color: var(--gold-dk); }
+.cta-hl .outline { -webkit-text-stroke: 1.5px var(--black); color: transparent; }
+
+.cta-sub {
+  font-family: var(--sans); font-size: 15px; font-weight: 300;
+  line-height: 1.82; color: rgba(0,0,0,0.5); max-width: 340px;
+}
+
+.cta-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 48px; }
+.cta-chip {
+  font-family: var(--mono); font-size: 10px; font-weight: 300;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: rgba(0,0,0,0.45); border: 1px solid rgba(0,0,0,0.12);
+  padding: 4px 12px;
+}
+
+.cta-right {
+  padding: 80px 64px; background: var(--off);
+  display: flex; flex-direction: column; justify-content: center;
+}
+
+.f-lbl {
+  display: block; font-family: var(--mono); font-size: 10px; font-weight: 300;
+  letter-spacing: 0.16em; text-transform: uppercase;
+  color: rgba(0,0,0,0.35); margin-bottom: 8px;
+}
+.f-grp { margin-bottom: 14px; }
+.f-inp {
+  width: 100%; padding: 13px 14px;
+  background: var(--white); border: 1px solid rgba(0,0,0,0.12);
+  font-family: var(--sans); font-size: 13px; font-weight: 300;
+  color: var(--black); outline: none; transition: border-color .18s;
+}
+.f-inp::placeholder { color: rgba(0,0,0,0.28); }
+.f-inp:focus { border-color: var(--black); }
+.f-btn {
+  width: 100%; padding: 14px; background: var(--black); border: none;
+  font-family: var(--sans); font-size: 12px; font-weight: 500;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--white); cursor: pointer; transition: background .15s; margin-top: 8px;
+}
+.f-btn:hover { background: var(--gray-3); }
+.f-note {
+  font-family: var(--mono); font-size: 10px; font-weight: 300;
+  letter-spacing: 0.04em; line-height: 1.7;
+  color: rgba(0,0,0,0.28); margin-top: 14px;
+}
+
+/* ═══════════════════════════════════════
+   FOOTER — black
+═══════════════════════════════════════ */
+footer {
+  border-top: var(--bk);
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 24px 48px; background: var(--black);
+}
+.f-logo {
+  font-family: var(--disp); font-size: 15px; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray-4);
+}
+.f-nav { display: flex; gap: 28px; }
+.f-nav a {
+  font-family: var(--sans); font-size: 11px; font-weight: 300;
+  color: var(--gray-4); text-decoration: none; letter-spacing: 0.06em;
+  transition: color .15s;
+}
+.f-nav a:hover { color: var(--white); }
+.f-copy {
+  font-family: var(--mono); font-size: 10px; font-weight: 300;
+  color: var(--gray-4); opacity: 0.5; letter-spacing: 0.06em;
+}
+
+/* ═══════════════════════════════════════
+   ANIMATIONS
+═══════════════════════════════════════ */
+@keyframes up   { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:none} }
+@keyframes fade { from{opacity:0} to{opacity:1} }
+@keyframes mq   { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+.reveal { opacity:0; transform:translateY(20px); transition: opacity .65s ease, transform .65s ease; }
+.reveal.on { opacity:1; transform:none; }
+.d1{transition-delay:.1s} .d2{transition-delay:.2s} .d3{transition-delay:.3s}
+</style>
+</head>
+<body>
+
+<!-- ════ NAV ════ -->
+<nav>
+  <a href="#" class="nav-logo">Softclaw</a>
+  <div class="nav-links">
+    <a href="#platform">Platform</a>
+    <a href="#approach">Approach</a>
+    <a href="#verticals">Verticals</a>
+    <a href="#agents">Agents</a>
+  </div>
+  <a href="#contact" class="nav-btn">Request Access</a>
+</nav>
+
+<!-- ════ HERO ════ -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="h-kicker">Agentic AI — Consumer Private Equity</div>
+
+      <h1 class="hero-h1">
+        AI AGENTS<br>
+        DEPLOYED INSIDE<br>CONSUMER <span class="gold">PE.</span>
+      </h1>
+
+      <p class="hero-sub">
+        Softclaw deploys specialized AI agents inside private equity firms — running continuous, investment-grade analysis across deals and portfolio companies. Not a report. Not a consultant. An AI system embedded in your process.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#contact" class="btn-white">Request Access</a>
+        <a href="#platform" class="btn-ghost">See the platform</a>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="terminal">
+        <div class="t-bar">
+          <div class="t-circles">
+            <div class="t-circ"></div><div class="t-circ"></div><div class="t-circ"></div>
+          </div>
+          <div class="t-id">softclaw · ontology engine · analysis.log</div>
+          <div class="t-live"><div class="t-pip"></div>LIVE</div>
+        </div>
+        <div class="t-body" id="term"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stat-strip">
+    <div class="stat-cell">
+      <div class="stat-n">47<span> sources</span></div>
+      <div class="stat-d">Data inputs ingested and normalized per analysis run</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-n">&lt;72<span> hrs</span></div>
+      <div class="stat-d">Data room access to complete, IC-ready structured output</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-n">6<span> agents</span></div>
+      <div class="stat-d">Specialized AI systems deployed across every functional domain</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-n">Always<span> on</span></div>
+      <div class="stat-d">Agents run continuously — not activated for a deal, embedded in your firm</div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee">
+  <div class="mq-track">
+    <span class="mq-item">Merchandising Analysis<span class="mq-sep">—</span></span>
+    <span class="mq-item">Supply Chain Analysis<span class="mq-sep">—</span></span>
+    <span class="mq-item">Marketing Efficiency<span class="mq-sep">—</span></span>
+    <span class="mq-item">Digital Commerce<span class="mq-sep">—</span></span>
+    <span class="mq-item">P&L Intelligence<span class="mq-sep">—</span></span>
+    <span class="mq-item">Omni-Channel Strategy<span class="mq-sep">—</span></span>
+    <span class="mq-item">Brand Equity Analysis<span class="mq-sep">—</span></span>
+    <span class="mq-item">EBITDA Quality Review<span class="mq-sep">—</span></span>
+    <span class="mq-item">Covenant Sensitivity<span class="mq-sep">—</span></span>
+    <span class="mq-item">Merchandising Analysis<span class="mq-sep">—</span></span>
+    <span class="mq-item">Supply Chain Analysis<span class="mq-sep">—</span></span>
+    <span class="mq-item">Marketing Efficiency<span class="mq-sep">—</span></span>
+    <span class="mq-item">Digital Commerce<span class="mq-sep">—</span></span>
+    <span class="mq-item">P&L Intelligence<span class="mq-sep">—</span></span>
+    <span class="mq-item">Omni-Channel Strategy<span class="mq-sep">—</span></span>
+    <span class="mq-item">Brand Equity Analysis<span class="mq-sep">—</span></span>
+    <span class="mq-item">EBITDA Quality Review<span class="mq-sep">—</span></span>
+    <span class="mq-item">Covenant Sensitivity<span class="mq-sep">—</span></span>
+  </div>
+</div>
+
+<!-- ════ PLATFORM — DARK ════ -->
+<section class="s-dark" id="platform">
+  <div class="sw">
+    <div class="s-row reveal">
+      <div class="s-num">01 / Platform</div>
+      <div class="s-title white">THE <span class="outline-w">ONTOLOGY.</span><br>YOUR FIRM'S <span class="gold">DIGITAL TWIN.</span></div>
+      <div class="s-desc white">Every deal target, every portfolio company — mapped into a governed, queryable ontology. The structured foundation that AI agents reason over to deliver intelligence your team can act on.</div>
+    </div>
+
+    <div class="platform-grid">
+      <div class="stack reveal">
+        <div class="stack-layer">
+          <div class="sl-head">
+            <div class="sl-name">
+              <div class="sl-ico" style="background:rgba(107,174,214,.1);">⬇</div>
+              <span style="color:var(--tb);letter-spacing:.1em;font-size:11px;">Layer I — Ingest</span>
+            </div>
+            <div class="sl-badge done">Complete</div>
+          </div>
+          <div class="sl-body">
+            Automatically pulls and normalizes 47+ sources — financials, POS data, digital analytics, supply chain records, competitive intelligence — from any deal room, portfolio company, or connected data feed.
+            <div class="sl-pills">
+              <span class="pill dim">Financials</span><span class="pill dim">POS Data</span><span class="pill dim">Digital Analytics</span><span class="pill dim">Supply Chain</span><span class="pill dim">Comp Intel</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack-arrow">↓</div>
+
+        <div class="stack-layer">
+          <div class="sl-head">
+            <div class="sl-name">
+              <div class="sl-ico" style="background:rgba(196,144,64,.1);">◈</div>
+              <span style="color:var(--gold);letter-spacing:.1em;font-size:11px;">Layer II — Ontology</span>
+            </div>
+            <div class="sl-badge live">Digital Twin</div>
+          </div>
+          <div class="sl-body">
+            Raw data becomes structured objects — the digital twin of the business. Agents reason over this governed layer, not raw documents. Every inference is traceable to source. The ontology persists across the life of the investment.
+            <div class="sl-pills">
+              <span class="pill gold">SKU</span><span class="pill gold">Channel</span><span class="pill gold">Supplier</span><span class="pill gold">Cohort</span><span class="pill gold">Brand</span><span class="pill gold">Retailer</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack-arrow">↓</div>
+
+        <div class="stack-layer">
+          <div class="sl-head">
+            <div class="sl-name">
+              <div class="sl-ico" style="background:rgba(82,201,138,.1);">⚡</div>
+              <span style="color:var(--tg);letter-spacing:.1em;font-size:11px;">Layer III — Agents</span>
+            </div>
+            <div class="sl-badge run">Running</div>
+          </div>
+          <div class="sl-body">
+            Six specialized AI agents deployed in parallel on the Ontology — reasoning over governed, structured business data. Not hallucinating on raw documents. Not running one-time scripts. Continuously reasoning.
+            <div class="sl-pills">
+              <span class="pill dim">Flag Risk</span><span class="pill dim">Score EBITDA</span><span class="pill dim">Model Scenario</span><span class="pill dim">Surface Signal</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack-arrow">↓</div>
+
+        <div class="stack-layer">
+          <div class="sl-head">
+            <div class="sl-name">
+              <div class="sl-ico" style="background:rgba(196,144,64,.08);">▤</div>
+              <span style="color:rgba(255,255,255,.55);letter-spacing:.1em;font-size:11px;">Layer IV — Deliver</span>
+            </div>
+            <div class="sl-badge done">IC-Ready</div>
+          </div>
+          <div class="sl-body">
+            Structured findings, risk flags ranked by materiality, equity and credit lenses — formatted for investment committee use. Delivered in under 72 hours from data access. Updated continuously as the investment evolves.
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal d1">
+        <div class="onto-panel">
+          <div class="onto-head">
+            <div class="onto-ht">// Ontology — target snapshot</div>
+            <div class="onto-hb">47 objects · live</div>
+          </div>
+          <div class="onto-body">
+
+            <div class="onto-layer-label">SKU Layer</div>
+
+            <div class="onto-row">
+              <div class="onto-obj"><span class="o-dot dg"></span>SKU #A109 — Hero</div>
+              <span class="onto-arr">→</span>
+              <div class="onto-val ok" style="margin-left:auto;">$18.4M · +22% YoY</div>
+            </div>
+            <div class="onto-row">
+              <div class="onto-obj"><span class="o-dot dg"></span>SKU Concentration</div>
+              <span class="onto-arr">→</span>
+              <div class="onto-val warn" style="margin-left:auto;">Top-5: 71% rev ⚠</div>
+            </div>
+
+            <hr class="onto-divider">
+            <div class="onto-layer-label">Channel Layer</div>
+
+            <div class="onto-row">
+              <div class="onto-obj"><span class="o-dot dblue"></span>Amazon</div>
+              <span class="onto-arr">→</span>
+              <div class="onto-val warn" style="margin-left:auto;">58% revenue ⚠</div>
+            </div>
+            <div class="onto-row">
+              <div class="onto-obj"><span class="o-dot dblue"></span>DTC</div>
+              <span class="onto-arr">→</span>
+              <div class="onto-val ok" style="margin-left:auto;">22% · growing ✓</div>
+            </div>
+
+            <hr class="onto-divider">
+            <div class="onto-layer-label">P&L Layer</div>
+
+            <div class="onto-row">
+              <div class="onto-obj"><span class="o-dot dgreen"></span>Gross Margin</div>
+              <span class="onto-arr">→</span>
+              <div class="onto-val ok" style="margin-left:auto;">44.2% (+220bps) ✓</div>
+            </div>
+            <div class="onto-row">
+              <div class="onto-obj"><span class="o-dot damber"></span>EBITDA Adj.</div>
+              <span class="onto-arr">→</span>
+              <div class="onto-val warn" style="margin-left:auto;">$2.1M flagged ⚠</div>
+            </div>
+            <div class="onto-row">
+              <div class="onto-obj"><span class="o-dot dgreen"></span>Working Capital</div>
+              <span class="onto-arr">→</span>
+              <div class="onto-val ok" style="margin-left:auto;">18 days · clean ✓</div>
+            </div>
+
+            <hr class="onto-divider">
+            <div class="onto-synthesis">
+              <span style="color:var(--gold);">// synthesis</span>&nbsp;&nbsp;
+              Signal: <span style="color:var(--tg);">POSITIVE</span>&nbsp;·&nbsp;
+              Risks: <span style="color:var(--ta);">3 flagged</span>&nbsp;·&nbsp;
+              Output: <span style="color:var(--tb);">IC-ready</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ APPROACH — WHITE ════ -->
+<section class="s-light" id="approach">
+  <div class="sw">
+    <div class="s-row light-bdr reveal">
+      <div class="s-num on-white">02 / Approach</div>
+      <div class="s-title black">AI AGENTS<br><span class="outline-b">DEPLOYED</span><br>INSIDE YOUR FIRM.</div>
+      <div class="s-desc black">Consumer PE firms run on judgment shaped by information. Softclaw deploys the AI infrastructure that makes that information faster, deeper, and structurally rigorous.</div>
+    </div>
+
+    <div class="why-grid">
+      <div class="reveal">
+        <div class="display-quote">
+          NOT A REPORT.<br>NOT A CONSULTANT.<br>AN <span class="gold">AI SYSTEM</span><br><span class="outline">EMBEDDED.</span>
+        </div>
+        <p class="body-p">Traditional firms give you a PDF when a process closes. Softclaw gives you AI agents running inside your firm — continuously structuring, analyzing, and surfacing intelligence across every consumer investment.</p>
+        <p class="body-p">The agents map every deal target and portfolio company into a governed ontology: every SKU, channel, supplier, cohort. They reason over structure, not documents. Every finding is traceable to source.</p>
+      </div>
+      <div class="reveal d1">
+        <ul class="diff-list">
+          <li class="diff-item">
+            <span class="di-n">01</span>
+            <div><div class="di-title">Digital twin, not a template</div>
+            <div class="di-body">We build a governed ontology of every target and portfolio company before any agent runs. Agents reason over structure, not documents. No hallucinations. Full traceability back to source.</div></div>
+          </li>
+          <li class="diff-item">
+            <span class="di-n">02</span>
+            <div><div class="di-title">Deployed inside your firm, not activated per deal</div>
+            <div class="di-body">Six agents run continuously inside your investment process — not spun up when a process starts and shut down when it closes. The intelligence compounds across every deal and portfolio company.</div></div>
+          </li>
+          <li class="diff-item">
+            <span class="di-n">03</span>
+            <div><div class="di-title">Equity and credit from one run</div>
+            <div class="di-body">The same ontology produces both lenses simultaneously. No duplication. No gaps between the equity buyer's commercial view and the lender's credit view.</div></div>
+          </li>
+          <li class="diff-item">
+            <span class="di-n">04</span>
+            <div><div class="di-title">IC-ready output in under 72 hours</div>
+            <div class="di-body">From data room access to a structured, ranked, committee-ready output — before signing, not six weeks after. Built for the pace of a competitive auction process.</div></div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ COVERAGE — DARK ════ -->
+<section class="s-dark" id="coverage">
+  <div class="sw">
+    <div class="s-row reveal">
+      <div class="s-num">03 / Analysis Coverage</div>
+      <div class="s-title white">EQUITY <span class="gold">&amp;</span><br>CREDIT.</div>
+      <div class="s-desc white">Two investment lenses. One AI platform. Produced simultaneously from the same underlying data — no duplication, no gaps between sponsor and lender.</div>
+    </div>
+    <div class="cov-grid">
+      <div class="cov-card reveal">
+        <div class="cov-badge eq">Equity Analysis</div>
+        <h3 class="cov-h">Commercial &amp; Operational Intelligence</h3>
+        <p class="cov-body">Agents surface brand positioning, category dynamics, unit economics, and operational leverage — a complete, structured picture before you price the deal.</p>
+        <ul class="item-list">
+          <li>Channel &amp; customer concentration analysis</li>
+          <li>Brand equity assessment and benchmarking</li>
+          <li>Category tailwinds &amp; competitive positioning</li>
+          <li>Management &amp; operating model review</li>
+          <li>Revenue quality &amp; cohort decomposition</li>
+          <li>Omni-channel maturity &amp; digital presence</li>
+          <li>Gross margin bridge &amp; expansion roadmap</li>
+        </ul>
+      </div>
+      <div class="cov-card reveal d1">
+        <div class="cov-badge cr">Credit Analysis</div>
+        <h3 class="cov-h">Cash Flow &amp; Downside Intelligence</h3>
+        <p class="cov-body">The same agents apply a distinct credit model — stress-testing the P&amp;L, interrogating EBITDA quality, modeling downside scenarios tuned to consumer leverage structures.</p>
+        <ul class="item-list">
+          <li>EBITDA normalization &amp; add-back scrutiny</li>
+          <li>Working capital &amp; seasonality mapping</li>
+          <li>Supply chain cost &amp; resilience analysis</li>
+          <li>Covenant sensitivity modeling</li>
+          <li>Margin compression scenario analysis</li>
+          <li>Liquidity runway &amp; cash conversion cycle</li>
+          <li>Debt capacity benchmarking by sub-vertical</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ VERTICALS — OFF-WHITE ════ -->
+<section class="s-off" id="verticals">
+  <div class="sw">
+    <div class="s-row light-bdr reveal">
+      <div class="s-num on-white">04 / Verticals</div>
+      <div class="s-title black">CONSUMER,<br><span class="outline-b">END TO END.</span></div>
+      <div class="s-desc black">Agent models calibrated for the three consumer segments that dominate PE activity — sector-native intelligence, not generic frameworks.</div>
+    </div>
+    <div class="vert-grid">
+      <div class="vert-card reveal">
+        <div class="vc-num">01</div>
+        <span class="vc-tag">Consumer Products</span>
+        <h3 class="vc-h">Branded Goods</h3>
+        <p class="vc-body">CPG, personal care, household, apparel. Agents map shelf economics, retailer dynamics, and SKU-level data patterns — distinguishing genuine brand equity from inflated revenue driven by promotional spend.</p>
+        <div class="vc-tags">
+          <span class="vc-tag-item">CPG</span><span class="vc-tag-item">Personal Care</span><span class="vc-tag-item">Apparel</span><span class="vc-tag-item">Household</span>
+        </div>
+      </div>
+      <div class="vert-card reveal d1">
+        <div class="vc-num">02</div>
+        <span class="vc-tag">Consumer Services</span>
+        <h3 class="vc-h">Recurring Revenue</h3>
+        <p class="vc-body">Fitness, wellness, education, subscription, experience. Agents surface churn signals, cohort degradation, and the LTV architecture that determines true enterprise value — often before it appears in the income statement.</p>
+        <div class="vc-tags">
+          <span class="vc-tag-item">Fitness</span><span class="vc-tag-item">Wellness</span><span class="vc-tag-item">Subscription</span><span class="vc-tag-item">Education</span>
+        </div>
+      </div>
+      <div class="vert-card reveal d2">
+        <div class="vc-num">03</div>
+        <span class="vc-tag">Food &amp; Beverage</span>
+        <h3 class="vc-h">Food &amp; Beverage</h3>
+        <p class="vc-body">Emerging brands, platforms, foodservice operators. AI-powered analysis of supply chain exposure, ingredient cost patterns, and retail velocity dynamics — separating real brands from trade stories built on distribution gains.</p>
+        <div class="vc-tags">
+          <span class="vc-tag-item">Emerging Brands</span><span class="vc-tag-item">Platforms</span><span class="vc-tag-item">Foodservice</span><span class="vc-tag-item">BFY</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ AGENTS — DARK ════ -->
+<section class="s-dark" id="agents">
+  <div class="sw">
+    <div class="s-row reveal">
+      <div class="s-num">05 / Agents</div>
+      <div class="s-title white">SIX AGENTS.<br><span class="gold">EVERY</span> <span class="outline-w">DOMAIN.</span></div>
+      <div class="s-desc white">Purpose-built AI systems — trained on consumer investment patterns, wired into the Ontology. Not general models with prompts. Not automated scripts. Reasoning systems that run in parallel, continuously.</div>
+    </div>
+    <div class="agents-grid">
+      <div class="agent-cell reveal">
+        <div class="ac-n">Agent 01</div>
+        <h4 class="ac-title">Merchandising</h4>
+        <p class="ac-body">Assortment quality, SKU rationalization, buyer concentration, product velocity by channel, promotional dependency — continuously surfaced from POS and sell-through data structured in the Ontology.</p>
+      </div>
+      <div class="agent-cell reveal d1">
+        <div class="ac-n">Agent 02</div>
+        <h4 class="ac-title">Marketing</h4>
+        <p class="ac-body">CAC trends, ROAS decomposition, brand spend efficiency, media mix coherence, and paid channel health — synthesized from ad platform exports and customer acquisition records, always current.</p>
+      </div>
+      <div class="agent-cell reveal d2">
+        <div class="ac-n">Agent 03</div>
+        <h4 class="ac-title">Supply Chain</h4>
+        <p class="ac-body">Supplier concentration risk, landed cost structure, lead time variance, inventory turns, logistics benchmarking, and tariff exposure — modeled continuously across every consumer position.</p>
+      </div>
+      <div class="agent-cell reveal">
+        <div class="ac-n">Agent 04</div>
+        <h4 class="ac-title">Digital &amp; E-Commerce</h4>
+        <p class="ac-body">DTC performance trends, marketplace dependency risk, digital shelf presence, conversion funnel health, and CLV architecture — from platform exports and web analytics, updated in real time.</p>
+      </div>
+      <div class="agent-cell reveal d1">
+        <div class="ac-n">Agent 05</div>
+        <h4 class="ac-title">Omni-Channel</h4>
+        <p class="ac-body">Channel mix coherence, retailer relationship dynamics, wholesale term quality, omni-channel maturity scoring, and inventory allocation logic — assessed across every sales channel simultaneously.</p>
+      </div>
+      <div class="agent-cell reveal d2">
+        <div class="ac-n">Agent 06</div>
+        <h4 class="ac-title">P&amp;L Analysis</h4>
+        <p class="ac-body">EBITDA quality scoring, add-back flagging, gross margin bridge construction, cost structure benchmarking, and scenario modeling under bull, base, and bear cases — on demand or continuously.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ CTA — WHITE INVERSION ════ -->
+<div class="cta-wrap" id="contact">
+  <div class="cta-inner">
+    <div class="cta-left reveal">
+      <div>
+        <h2 class="cta-hl">
+          INTELLIGENCE<br>THAT GIVES YOU<br><span class="gold">AN EDGE.</span>
+        </h2>
+        <p class="cta-sub">Softclaw is built exclusively for private equity. If you're evaluating a consumer asset — or want AI agents deployed across your portfolio — we want to show you what the platform does.</p>
+      </div>
+      <div class="cta-chips">
+        <span class="cta-chip">AI Operating System</span>
+        <span class="cta-chip">Digital Twin</span>
+        <span class="cta-chip">Consumer Products</span>
+        <span class="cta-chip">Food &amp; Bev</span>
+        <span class="cta-chip">Consumer Services</span>
+        <span class="cta-chip">Equity + Credit</span>
+        <span class="cta-chip">PE Only</span>
+      </div>
+    </div>
+    <div class="cta-right reveal d1">
+      <div class="f-grp">
+        <label class="f-lbl">Fund Name</label>
+        <input class="f-inp" type="text" placeholder="Firm name">
+      </div>
+      <div class="f-grp">
+        <label class="f-lbl">Email Address</label>
+        <input class="f-inp" type="email" placeholder="you@fund.com">
+      </div>
+      <div class="f-grp">
+        <label class="f-lbl">Context (Optional)</label>
+        <input class="f-inp" type="text" placeholder="Asset type, vertical, or timeline">
+      </div>
+      <button class="f-btn">Request Access</button>
+      <p class="f-note">
+        Softclaw works exclusively with PE investors — equity and credit — on active consumer investments.<br>
+        All inquiries receive a response within one business day.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ════ FOOTER ════ -->
+<footer>
+  <div class="f-logo">Softclaw</div>
+  <div class="f-nav">
+    <a href="#">Platform</a>
+    <a href="#">Approach</a>
+    <a href="#">Verticals</a>
+    <a href="#">Agents</a>
+    <a href="#">Contact</a>
+  </div>
+  <div class="f-copy">© 2025 Softclaw Technologies</div>
+</footer>
+
+<script>
+/* ════ TERMINAL ════ */
+const term = document.getElementById('term');
+const SCRIPT = [
+  ['// SOFTCLAW ONTOLOGY ENGINE v3.1',                         'tc',   0  ],
+  ['// Consumer PE — analysis protocol active',               'tc',   260],
+  ['',                                                         '',     160],
+  ['Building ontology for target asset...',                    'tlb',  60 ],
+  ['  Ingest:     47 sources connected          ✓',           'tok',  240],
+  ['  Schema:     312 objects mapped            ✓',           'tok',  180],
+  ['  Lineage:    relationships indexed         ✓',           'tok',  180],
+  ['',                                                         '',     180],
+  ['Digital twin status:',                                     'tlb',  60 ],
+  ['  SKU objects:     62  (hero: $18.4M +22%) ✓',           'tok',  200],
+  ['  Channel objects:  8  (Amazon: 58%)        ⚠',          'twn',  170],
+  ['  Supplier objects: 14  (2 single-source)   ⚠',          'twn',  150],
+  ['  Cohort objects:   5  (NPS: 71, rep: 38%) ✓',           'tok',  160],
+  ['',                                                         '',     180],
+  ['Dispatching agents on ontology...',                        'tlb',  60 ],
+  ['',                                                         '',     260],
+  ['[ AGENT 01 — MERCHANDISING ]',                             'ts',   80 ],
+  ['  Top-5 SKU share: 71%       concentration ⚠',           'twn',  190],
+  ['  Hero SKU velocity: +22% YoY  momentum    ✓',           'tok',  150],
+  ['',                                                         '',     140],
+  ['[ AGENT 06 — P&L ]',                                      'ts',   80 ],
+  ['  Gross margin:  44.2% (+220bps)            ✓',          'tok',  190],
+  ['  Add-backs:     $2.1M — 3 flags            ⚠',          'twn',  150],
+  ['  Working cap:   18 days (clean)            ✓',          'tok',  140],
+  ['',                                                         '',     140],
+  ['[ AGENT 03 — SUPPLY CHAIN ]',                              'ts',   80 ],
+  ['  Single-source: 2 of 14 inputs             ⚠',          'twn',  190],
+  ['  Lead time avg: 61 days · within range     ✓',          'tok',  150],
+  ['  China COGS:    4.1% (low)                 ✓',          'tok',  140],
+  ['',                                                         '',     260],
+  ['━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',              'tc',   55 ],
+  ['ANALYSIS SYNTHESIS — COMPLETE',                            'tsyn', 130],
+  ['Equity signal:  POSITIVE — conditions apply',             'tpos', 170],
+  ['Credit signal:  PROCEED — 3 add-backs to resolve',       'twn',  120],
+  ['Output:         IC memo + module reports ready',          'tbl',  110],
+  ['━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',              'tc',   55 ],
+];
+
+let idx = 0, cur = null;
+function dropCursor() {
+  if (cur) cur.remove();
+  cur = document.createElement('span');
+  cur.className = 'tcur';
+  term.appendChild(cur);
+}
+function next() {
+  if (idx >= SCRIPT.length) { dropCursor(); return; }
+  const [txt, cls, ms] = SCRIPT[idx++];
+  setTimeout(() => {
+    if (cur) cur.remove();
+    const s = document.createElement('span');
+    s.className = 'tl ' + cls;
+    s.innerHTML = txt;
+    term.appendChild(s);
+    term.appendChild(document.createTextNode('\n'));
+    term.scrollTop = term.scrollHeight;
+    next();
+  }, ms + (txt.length > 0 ? Math.random() * 32 : 0));
+}
+setTimeout(next, 1500);
+
+/* ════ SCROLL REVEAL ════ */
+const io = new IntersectionObserver(
+  es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }),
+  { threshold: 0.08 }
+);
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+/* ════ NAV SCROLL ════ */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const t = document.querySelector(a.getAttribute('href'));
+    if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth' }); }
+  });
+});
+</script>
+</body>
+</html>
